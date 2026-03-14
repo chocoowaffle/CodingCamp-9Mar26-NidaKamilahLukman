@@ -1,0 +1,261 @@
+1. index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Focus Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<h1 id="greeting"></h1>
+<p id="datetime"></p>
+
+<section>
+<h2>Focus Timer</h2>
+<p id="timer">25:00</p>
+<button onclick="startTimer()">Start</button>
+<button onclick="stopTimer()">Stop</button>
+<button onclick="resetTimer()">Reset</button>
+</section>
+
+<section>
+<h2>To-Do List</h2>
+<input type="text" id="taskInput" placeholder="Add task">
+<button onclick="addTask()">Add</button>
+<ul id="taskList"></ul>
+</section>
+
+<section>
+<h2>Quick Links</h2>
+<input type="text" id="linkName" placeholder="Website Name">
+<input type="text" id="linkURL" placeholder="https://">
+<button onclick="addLink()">Add Link</button>
+<div id="links"></div>
+</section>
+
+<script src="js/script.js"></script>
+</body>
+
+2. css/style.css
+
+body{
+font-family: Arial, sans-serif;
+background:#f5f5f5;
+text-align:center;
+padding:20px;
+}
+
+h1{
+font-size:32px;
+}
+
+section{
+background:white;
+padding:20px;
+margin:20px auto;
+width:300px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+button{
+padding:8px 12px;
+margin:5px;
+cursor:pointer;
+}
+
+li{
+list-style:none;
+margin:5px 0;
+}
+
+.done{
+text-decoration:line-through;
+color:gray;
+}
+
+3. js/script.js
+
+// Greeting + Time
+function updateTime(){
+
+const now = new Date();
+
+document.getElementById("datetime").innerText =
+now.toLocaleString();
+
+const hour = now.getHours();
+
+let greeting="";
+
+if(hour < 12){
+greeting="Good Morning";
+}
+else if(hour < 18){
+greeting="Good Afternoon";
+}
+else{
+greeting="Good Evening";
+}
+
+document.getElementById("greeting").innerText=greeting;
+
+}
+
+setInterval(updateTime,1000);
+updateTime();
+
+
+// Timer
+let time=1500;
+let timerInterval=null;
+
+function updateTimer(){
+
+let minutes=Math.floor(time/60);
+let seconds=time%60;
+
+seconds=seconds<10?"0"+seconds:seconds;
+
+document.getElementById("timer").innerText=
+minutes+":"+seconds;
+
+}
+
+function startTimer(){
+
+if(timerInterval) return;
+
+timerInterval=setInterval(()=>{
+
+if(time>0){
+time--;
+updateTimer();
+}
+
+},1000);
+
+}
+
+function stopTimer(){
+clearInterval(timerInterval);
+timerInterval=null;
+}
+
+function resetTimer(){
+stopTimer();
+time=1500;
+updateTimer();
+}
+
+
+// ToDo List
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+function saveTasks(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function renderTasks(){
+
+const list=document.getElementById("taskList");
+list.innerHTML="";
+
+tasks.forEach((task,index)=>{
+
+let li=document.createElement("li");
+
+li.innerText=task.text;
+
+if(task.done){
+li.classList.add("done");
+}
+
+li.onclick=()=>{
+tasks[index].done=!tasks[index].done;
+saveTasks();
+renderTasks();
+};
+
+let del=document.createElement("button");
+del.innerText="Delete";
+del.onclick=()=>{
+tasks.splice(index,1);
+saveTasks();
+renderTasks();
+};
+
+li.appendChild(del);
+
+list.appendChild(li);
+
+});
+
+}
+
+function addTask(){
+
+const input=document.getElementById("taskInput");
+const text=input.value;
+
+if(text==="") return;
+
+tasks.push({text:text,done:false});
+
+input.value="";
+
+saveTasks();
+renderTasks();
+
+}
+
+renderTasks();
+
+
+// Quick Links
+let links=JSON.parse(localStorage.getItem("links"))||[];
+
+function saveLinks(){
+localStorage.setItem("links",JSON.stringify(links));
+}
+
+function renderLinks(){
+
+const container=document.getElementById("links");
+container.innerHTML="";
+
+links.forEach((link,index)=>{
+
+let btn=document.createElement("button");
+
+btn.innerText=link.name;
+
+btn.onclick=()=>{
+window.open(link.url);
+};
+
+container.appendChild(btn);
+
+});
+
+}
+
+function addLink(){
+
+const name=document.getElementById("linkName").value;
+const url=document.getElementById("linkURL").value;
+
+if(name===""||url==="") return;
+
+links.push({name:name,url:url});
+
+saveLinks();
+renderLinks();
+
+}
+
+renderLinks();
+</html>
